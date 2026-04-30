@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snapmaker U1 — Pebble Settings</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1923;
+      color: #e0e6ed;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    header svg { flex-shrink: 0; }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #00c8e0;
+      line-height: 1.2;
+    }
+    header p { font-size: 12px; color: #6b7f8e; margin-top: 2px; }
+
+    .card {
+      background: #1a2635;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid #243040;
+    }
+
+    .field { margin-bottom: 18px; }
+    .field:last-of-type { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7a9ab0;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      background: #0f1923;
+      border: 1px solid #2d404f;
+      border-radius: 8px;
+      color: #e0e6ed;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus { border-color: #00c8e0; }
+    input::placeholder { color: #3d5060; }
+
+    .hint {
+      font-size: 11px;
+      color: #4e6070;
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #1f3040;
+      margin: 20px 0;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      max-width: 420px;
+      margin-top: 16px;
+      padding: 15px;
+      background: #00c8e0;
+      color: #0a1520;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn:hover   { background: #00b0c5; }
+    .btn:active  { background: #0098aa; transform: scale(0.98); }
+
+    .error-msg {
+      display: none;
+      color: #ff6b6b;
+      font-size: 13px;
+      margin-top: 14px;
+      text-align: center;
+      width: 100%;
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <!-- Snapmaker-ish icon -->
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="40" height="40" rx="10" fill="#00c8e0" fill-opacity="0.12"/>
+      <rect x="8" y="8" width="24" height="24" rx="4" stroke="#00c8e0" stroke-width="2"/>
+      <rect x="14" y="14" width="12" height="12" rx="2" fill="#00c8e0"/>
+    </svg>
+    <div>
+      <h1>Snapmaker U1</h1>
+      <p>Pebble Watch App Settings</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="ip">Machine IP Address</label>
+      <input id="ip" type="text" inputmode="url"
+             placeholder="192.168.1.100"
+             autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      <p class="hint">
+        Find it in Snapmaker Luban &rarr; Settings, or check your router's
+        device list. The machine must be on the same Wi-Fi network as your phone.
+      </p>
+    </div>
+
+    <hr class="divider">
+
+    <div class="field">
+      <label for="token">Auth Token <span style="font-weight:400;text-transform:none;">(optional)</span></label>
+      <input id="token" type="text"
+             placeholder="Leave blank on first connect"
+             autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      <p class="hint">
+        A token is generated automatically on first connect and stored on your
+        phone. Paste a known token here only if you need to force a specific one.
+      </p>
+    </div>
+  </div>
+
+  <button class="btn" onclick="save()">Save &amp; Connect</button>
+  <div class="error-msg" id="err"></div>
+
+  <script>
+    // Pre-fill from localStorage if the user re-opens config
+    (function () {
+      try {
+        var stored = localStorage.getItem('sm_cfg');
+        if (stored) {
+          var cfg = JSON.parse(stored);
+          if (cfg.ip)    document.getElementById('ip').value    = cfg.ip;
+          if (cfg.token) document.getElementById('token').value = cfg.token;
+        }
+      } catch (_) {}
+    })();
+
+    function showError(msg) {
+      var el = document.getElementById('err');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function save() {
+      var ip    = document.getElementById('ip').value.trim();
+      var token = document.getElementById('token').value.trim();
+
+      if (!ip) { showError('Please enter the machine IP address.'); return; }
+
+      // Basic IP / hostname sanity
+      if (!/^[\w.\-]+$/.test(ip)) {
+        showError('IP address contains invalid characters.'); return;
+      }
+
+      var cfg = { ip: ip, token: token };
+      try { localStorage.setItem('sm_cfg', JSON.stringify(cfg)); } catch (_) {}
+
+      // Return config to Pebble
+      document.location.href = 'pebblejs://close#' + encodeURIComponent(JSON.stringify(cfg));
+    }
+  </script>
+</body>
+</html>

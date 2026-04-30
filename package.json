@@ -1,0 +1,28 @@
+{
+  "name": "snapmaker-u1",
+  "author": "kbaker827",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "pebble": {
+    "displayName": "Snapmaker U1",
+    "uuid": "5f8a4c2e-b3d1-4e7f-9a0b-c1d2e3f4a5b6",
+    "sdkVersion": "3",
+    "targetPlatforms": ["aplite", "basalt", "chalk", "diorite", "emery"],
+    "watchapp": {
+      "watchface": false
+    },
+    "appKeys": {
+      "KEY_STATUS":        0,
+      "KEY_PROGRESS":      1,
+      "KEY_NOZZLE_TEMP":   2,
+      "KEY_NOZZLE_TARGET": 3,
+      "KEY_BED_TEMP":      4,
+      "KEY_BED_TARGET":    5,
+      "KEY_COMMAND":       6,
+      "KEY_JOB_NAME":      7,
+      "KEY_ERROR":         8
+    },
+    "enableMultiJS": true,
+    "configurable": true
+  }
+}

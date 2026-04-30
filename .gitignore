@@ -1,0 +1,7 @@
+build/
+.pebble-linked/
+node_modules/
+*.pbw
+*.pbz
+.DS_Store
+Thumbs.db
