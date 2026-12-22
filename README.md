@@ -1,5 +1,7 @@
 # Snapmaker U1 — Pebble Watch App
 
+[![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/goofoo)
+
 Monitor and control your **Snapmaker U1** from your wrist.
 
 ## Features
